@@ -49,5 +49,9 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO rol_tecnico;
 REVOKE ALL ON PROCEDURE sp_asignar_dispositivo(INT, INT, INT, VARCHAR) FROM PUBLIC;
 GRANT EXECUTE ON PROCEDURE sp_asignar_dispositivo(INT, INT, INT, VARCHAR) TO rol_tecnico;
 
--- Permisos para rol_medico: solo lectura en pacientes y vistas, sin escritura
-GRANT SELECT ON pacientes, v_asignaciones_detalle, v_stock_bajo TO rol_medico;
+-- Permisos para rol_medico: solo lectura en pacientes, catálogos y vistas, sin escritura
+GRANT SELECT ON pacientes, condiciones, estilos_vida, v_asignaciones_detalle, v_stock_bajo TO rol_medico;
+
+-- Permisos de lectura sobre catálogos para rol_tecnico (sin escritura)
+GRANT SELECT ON condiciones, estilos_vida TO rol_tecnico;
+GRANT SELECT ON SEQUENCE condiciones_id_condicion_seq, estilos_vida_id_estilo_seq TO rol_medico, rol_tecnico;

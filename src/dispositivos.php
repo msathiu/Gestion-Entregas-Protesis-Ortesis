@@ -10,17 +10,20 @@ $tipo = $_GET['tipo'] ?? '';
 $msg = $_GET['msg'] ?? '';
 $error = $_GET['error'] ?? '';
 
-// Listado de dispositivos con filtro opcional por tipo y conteo de asignaciones
-$sqlDispositivos = "SELECT d.id_dispositivo, d.nombre, d.tipo, d.zona_corporal, d.material, d.stock,
+// Listado de dispositivos con filtro opcional por tipo y fecha de vencimiento
+$sqlDispositivos = "SELECT d.id_dispositivo, d.nombre, d.tipo, d.zona_corporal, d.material, d.stock, d.fecha_vencimiento,
                            COUNT(a.id_asignacion) AS total_asignaciones
                     FROM dispositivos d
                     LEFT JOIN asignaciones a ON d.id_dispositivo = a.id_dispositivo
                     WHERE (:tipo1 = '' OR d.tipo = :tipo2)
-                    GROUP BY d.id_dispositivo, d.nombre, d.tipo, d.zona_corporal, d.material, d.stock
+                    GROUP BY d.id_dispositivo, d.nombre, d.tipo, d.zona_corporal, d.material, d.stock, d.fecha_vencimiento
                     ORDER BY d.id_dispositivo ASC";
 $stmt = $pdo->prepare($sqlDispositivos);
 $stmt->execute([':tipo1' => $tipo, ':tipo2' => $tipo]);
 $dispositivos = $stmt->fetchAll();
+
+$hoy = date('Y-m-d');
+$en30Dias = date('Y-m-d', strtotime('+30 days'));
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -52,16 +55,26 @@ require_once __DIR__ . '/includes/header.php';
     <div class="table-responsive">
         <table class="table table-sm table-hover table-dark-custom align-middle mb-0">
             <thead>
-                <tr><th>Nombre</th><th>Tipo</th><th>Zona corporal</th><th>Material</th><th>Stock</th><?php if ($puedeEditar): ?><th>Acciones</th><?php endif; ?></tr>
+                <tr><th>Nombre</th><th>Tipo</th><th>Zona corporal</th><th>Material</th><th>Stock</th><th>Vence</th><?php if ($puedeEditar): ?><th>Acciones</th><?php endif; ?></tr>
             </thead>
             <tbody>
             <?php foreach ($dispositivos as $d): ?>
+                <?php
+                if ($d['fecha_vencimiento'] < $hoy) {
+                    $venceBadge = '<span class="badge bg-danger">Vencido</span>';
+                } elseif ($d['fecha_vencimiento'] <= $en30Dias) {
+                    $venceBadge = '<span class="badge bg-warning text-dark">Vence en ≤30 días</span>';
+                } else {
+                    $venceBadge = '<span class="badge bg-success">Vigente</span>';
+                }
+                ?>
                 <tr>
                     <td><?= htmlspecialchars($d['nombre'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="badge badge-<?= htmlspecialchars($d['tipo'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($d['tipo'], ENT_QUOTES, 'UTF-8') ?></span></td>
                     <td><?= htmlspecialchars($d['zona_corporal'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars((string) ($d['material'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="badge <?= (int) $d['stock'] <= 1 ? 'bg-danger' : 'badge-ortesis' ?>"><?= (int) $d['stock'] ?></span></td>
+                    <td><?= $venceBadge ?> <small class="text-muted ms-1"><?= htmlspecialchars($d['fecha_vencimiento'], ENT_QUOTES, 'UTF-8') ?></small></td>
                     <?php if ($puedeEditar): ?>
                     <td>
                         <a href="dispositivo_form.php?id=<?= (int) $d['id_dispositivo'] ?>" class="btn btn-sm btn-outline-light"><i class="bi bi-pencil"></i> Editar</a>

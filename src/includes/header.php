@@ -8,13 +8,13 @@ $paginaActual = basename($_SERVER['PHP_SELF']);
 $partes = preg_split('/\s+/', trim($nombreUsuario));
 $iniciales = strtoupper(substr($partes[0] ?? 'U', 0, 1) . substr($partes[1] ?? '', 0, 1));
 $titulos = [
-    'index.php' => 'Panel Principal',
+    'dashboard.php' => 'Panel Principal',
     'pacientes.php' => 'Pacientes', 'paciente_form.php' => 'Formulario de Paciente', 'paciente_ver.php' => 'Ficha del Paciente',
     'dispositivos.php' => 'Dispositivos', 'dispositivo_form.php' => 'Formulario de Dispositivo', 'reportes.php' => 'Reportes SQL',
 ];
 $tituloTopbar = $titulos[$paginaActual] ?? 'Sistema';
 $menu = [
-    ['url' => 'index.php', 'icono' => 'bi-speedometer2', 'texto' => 'Inicio', 'match' => ['index.php']],
+    ['url' => 'dashboard.php', 'icono' => 'bi-speedometer2', 'texto' => 'Inicio', 'match' => ['dashboard.php']],
     ['url' => 'pacientes.php', 'icono' => 'bi-people', 'texto' => 'Pacientes', 'match' => ['pacientes.php', 'paciente_form.php', 'paciente_ver.php']],
     ['url' => 'dispositivos.php', 'icono' => 'bi-cpu', 'texto' => 'Dispositivos', 'match' => ['dispositivos.php', 'dispositivo_form.php']],
     ['url' => 'reportes.php', 'icono' => 'bi-bar-chart-line', 'texto' => 'Reportes', 'match' => ['reportes.php']],
@@ -32,7 +32,7 @@ $menu = [
 </head>
 <body>
 <aside class="sidebar d-none d-lg-flex flex-column p-3">
-    <a href="index.php" class="text-decoration-none text-white fw-bold fs-5 mb-4 d-flex align-items-center gap-2">
+    <a href="dashboard.php" class="text-decoration-none text-white fw-bold fs-5 mb-4 d-flex align-items-center gap-2">
         <i class="bi bi-heart-pulse text-info"></i> Prótesis & Órtesis
     </a>
     <nav class="nav flex-column nav-side">

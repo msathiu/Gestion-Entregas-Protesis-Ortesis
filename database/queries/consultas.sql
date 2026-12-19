@@ -39,14 +39,15 @@ ORDER BY d.id_dispositivo ASC;
 -- Busca pacientes cuyo apellido comienza por 'M' o contiene 're'.
 
 SELECT
-    id_paciente,
-    cedula,
-    nombre,
-    apellido,
-    condicion
-FROM pacientes
-WHERE apellido LIKE 'M%'
-   OR apellido LIKE '%re%';
+    p.id_paciente,
+    p.tipo_documento || '-' || p.documento AS documento,
+    p.nombre,
+    p.apellido,
+    c.nombre AS condicion
+FROM pacientes p
+INNER JOIN condiciones c ON p.id_condicion = c.id_condicion
+WHERE p.apellido LIKE 'M%'
+   OR p.apellido LIKE '%re%';
 
 -- Muestra los tipos de dispositivo que tienen más de 1 asignación.
 

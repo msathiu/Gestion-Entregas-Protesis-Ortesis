@@ -1,9 +1,9 @@
 <?php
 require_once __DIR__ . '/config/db.php';
 
-// Si ya existe sesión activa, ir directo al inicio
+// Si ya existe sesión activa, ir directo al panel
 if (isset($_SESSION['id_usuario'])) {
-    header('Location: index.php');
+    header('Location: dashboard.php');
     exit;
 }
 
@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['nombre'] = $usuario['nombre'];
         $_SESSION['email'] = $usuario['email'];
         $_SESSION['rol'] = $usuario['rol'];
-        header('Location: index.php');
+        header('Location: dashboard.php');
         exit;
     }
 

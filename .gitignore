@@ -1,0 +1,17 @@
+# Variables de entorno
+.env
+.env.*
+
+# Logs y archivos temporales
+*.log
+*.tmp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editores / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo

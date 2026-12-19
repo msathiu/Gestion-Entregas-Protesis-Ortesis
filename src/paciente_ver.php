@@ -10,7 +10,12 @@ $puedeEditar = in_array($_SESSION['rol'], ['administrador', 'tecnico'], true);
 $msg = $_GET['msg'] ?? '';
 $error = $_GET['error'] ?? '';
 
-$sqlPaciente = 'SELECT *, fn_edad(fecha_nacimiento) AS edad FROM pacientes WHERE id_paciente = :id';
+$sqlPaciente = "SELECT p.*, fn_edad(p.fecha_nacimiento) AS edad,
+                       c.nombre AS condicion, e.nombre AS estilo_vida
+                FROM pacientes p
+                INNER JOIN condiciones c ON p.id_condicion = c.id_condicion
+                INNER JOIN estilos_vida e ON p.id_estilo = e.id_estilo
+                WHERE p.id_paciente = :id";
 $stmt = $pdo->prepare($sqlPaciente);
 $stmt->execute([':id' => $id]);
 $paciente = $stmt->fetch();
@@ -25,12 +30,13 @@ $stmt = $pdo->prepare($sqlAsig);
 $stmt->execute([':nombre' => $paciente['nombre'] . ' ' . $paciente['apellido']]);
 $asignaciones = $stmt->fetchAll();
 
-// Dispositivos disponibles con stock > 0 para el formulario de asignación
-$sqlDisp = 'SELECT id_dispositivo, nombre, stock FROM dispositivos WHERE stock > 0 ORDER BY nombre ASC';
+// Solo dispositivos vigentes con stock > 0
+$sqlDisp = 'SELECT id_dispositivo, nombre, stock, fecha_vencimiento FROM dispositivos WHERE stock > 0 AND fecha_vencimiento >= CURRENT_DATE ORDER BY nombre ASC';
 $disponibles = $pdo->query($sqlDisp)->fetchAll();
 
 // Token de un solo uso para evitar doble envío al asignar
 $_SESSION['token_asignar'] = bin2hex(random_bytes(16));
+$telFmt = !empty($paciente['telefono']) ? substr($paciente['telefono'], 0, 4) . '-' . substr($paciente['telefono'], 4) : '-';
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -44,10 +50,11 @@ require_once __DIR__ . '/includes/header.php';
 <div class="card p-3 mb-4">
     <div class="row g-2">
         <div class="col-md-4"><strong>Nombre:</strong> <?= htmlspecialchars($paciente['nombre'] . ' ' . $paciente['apellido'], ENT_QUOTES, 'UTF-8') ?></div>
-        <div class="col-md-3"><strong>Cédula:</strong> <?= htmlspecialchars($paciente['cedula'], ENT_QUOTES, 'UTF-8') ?></div>
-        <div class="col-md-2"><strong>Edad:</strong> <?= (int) $paciente['edad'] ?> años</div>
-        <div class="col-md-3"><strong>Teléfono:</strong> <?= htmlspecialchars((string) ($paciente['telefono'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></div>
-        <div class="col-12 mt-2"><strong>Condición:</strong> <?= htmlspecialchars($paciente['condicion'], ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="col-md-4"><strong>Documento de identidad:</strong> <?= htmlspecialchars($paciente['tipo_documento'] . '-' . $paciente['documento'], ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="col-md-4"><strong>Edad:</strong> <?= (int) $paciente['edad'] ?> años</div>
+        <div class="col-md-4"><strong>Teléfono:</strong> <?= htmlspecialchars($telFmt, ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="col-md-4"><strong>Condición:</strong> <?= htmlspecialchars($paciente['condicion'], ENT_QUOTES, 'UTF-8') ?></div>
+        <div class="col-md-4"><strong>Estilo de vida:</strong> <?= htmlspecialchars($paciente['estilo_vida'], ENT_QUOTES, 'UTF-8') ?></div>
     </div>
 </div>
 
@@ -59,7 +66,7 @@ require_once __DIR__ . '/includes/header.php';
         <input type="hidden" name="token" value="<?= htmlspecialchars($_SESSION['token_asignar'], ENT_QUOTES, 'UTF-8') ?>">
         <div class="col-md-5">
             <select name="id_dispositivo" class="form-select form-select-sm" required>
-                <option value="">Seleccione dispositivo con stock...</option>
+                <option value="">Seleccione dispositivo vigente con stock...</option>
                 <?php foreach ($disponibles as $disp): ?>
                     <option value="<?= (int) $disp['id_dispositivo'] ?>"><?= htmlspecialchars($disp['nombre'], ENT_QUOTES, 'UTF-8') ?> (Stock: <?= (int) $disp['stock'] ?>)</option>
                 <?php endforeach; ?>

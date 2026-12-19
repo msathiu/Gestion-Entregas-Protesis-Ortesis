@@ -40,11 +40,24 @@ if ($tokenSesion === '' || !hash_equals($tokenSesion, $token)) {
     exit;
 }
 
-// Nueva asignación usando transacción y procedimiento almacenado
+// Nueva asignación: comprobar vencimiento y ejecutar procedimiento en transacción
 $idDispositivo = (int) ($_POST['id_dispositivo'] ?? 0);
 $observaciones = trim($_POST['observaciones'] ?? '') ?: null;
 if ($observaciones !== null && mb_strlen($observaciones) > 200) {
     header('Location: paciente_ver.php?id=' . $idPaciente . '&error=' . urlencode('Observaciones no deben superar 200 caracteres.'));
+    exit;
+}
+
+$sqlDisp = 'SELECT stock, fecha_vencimiento FROM dispositivos WHERE id_dispositivo = :id';
+$stmtDisp = $pdo->prepare($sqlDisp);
+$stmtDisp->execute([':id' => $idDispositivo]);
+$disp = $stmtDisp->fetch();
+if (!$disp) {
+    header("Location: paciente_ver.php?id=$idPaciente&error=Dispositivo+no+encontrado");
+    exit;
+}
+if ($disp['fecha_vencimiento'] < date('Y-m-d')) {
+    header("Location: paciente_ver.php?id=$idPaciente&error=Dispositivo+vencido");
     exit;
 }
 

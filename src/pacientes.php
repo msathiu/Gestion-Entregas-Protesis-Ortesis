@@ -10,14 +10,18 @@ $buscar = trim($_GET['buscar'] ?? '');
 $msg = $_GET['msg'] ?? '';
 $error = $_GET['error'] ?? '';
 
-// Listado de pacientes con edad calculada y cantidad de dispositivos asignados
-$sqlPacientes = "SELECT p.id_paciente, p.cedula, p.nombre, p.apellido,
-                        fn_edad(p.fecha_nacimiento) AS edad, p.condicion,
+// Listado de pacientes con condición, estilo de vida, edad y dispositivos asignados
+$sqlPacientes = "SELECT p.id_paciente, p.tipo_documento, p.documento, p.nombre, p.apellido,
+                        fn_edad(p.fecha_nacimiento) AS edad, p.telefono,
+                        c.nombre AS condicion, e.nombre AS estilo_vida,
                         COUNT(a.id_asignacion) AS total_dispositivos
                  FROM pacientes p
+                 INNER JOIN condiciones c ON p.id_condicion = c.id_condicion
+                 INNER JOIN estilos_vida e ON p.id_estilo = e.id_estilo
                  LEFT JOIN asignaciones a ON p.id_paciente = a.id_paciente
                  WHERE p.apellido LIKE :buscar
-                 GROUP BY p.id_paciente, p.cedula, p.nombre, p.apellido, p.fecha_nacimiento, p.condicion
+                 GROUP BY p.id_paciente, p.tipo_documento, p.documento, p.nombre, p.apellido,
+                          p.fecha_nacimiento, p.telefono, c.nombre, e.nombre
                  ORDER BY p.id_paciente ASC";
 $stmt = $pdo->prepare($sqlPacientes);
 $stmt->execute([':buscar' => '%' . $buscar . '%']);
@@ -53,15 +57,18 @@ require_once __DIR__ . '/includes/header.php';
     <div class="table-responsive">
         <table class="table table-sm table-hover table-dark-custom align-middle mb-0">
             <thead>
-                <tr><th>Cédula</th><th>Nombre</th><th>Edad</th><th>Condición</th><th>Dispositivos</th><th>Acciones</th></tr>
+                <tr><th>Documento de identidad</th><th>Nombre</th><th>Edad</th><th>Teléfono</th><th>Condición</th><th>Estilo de vida</th><th>Dispositivos</th><th>Acciones</th></tr>
             </thead>
             <tbody>
             <?php foreach ($pacientes as $p): ?>
+                <?php $telFmt = !empty($p['telefono']) ? substr($p['telefono'], 0, 4) . '-' . substr($p['telefono'], 4) : '-'; ?>
                 <tr>
-                    <td><?= htmlspecialchars($p['cedula'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= htmlspecialchars($p['tipo_documento'] . '-' . $p['documento'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($p['nombre'] . ' ' . $p['apellido'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= (int) $p['edad'] ?> años</td>
+                    <td><?= htmlspecialchars($telFmt, ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($p['condicion'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= htmlspecialchars($p['estilo_vida'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="badge badge-asignado"><?= (int) $p['total_dispositivos'] ?></span></td>
                     <td>
                         <a href="paciente_ver.php?id=<?= (int) $p['id_paciente'] ?>" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i> Ver</a>

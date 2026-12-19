@@ -1,4 +1,5 @@
 :root {
+    --nav-h: 64px;
     --fondo: #0a1f33;
     --panel: #102f4a;
     --panel-2: #14395a;
@@ -108,3 +109,21 @@ body { background-color: var(--fondo); color: var(--texto); min-height: 100vh; }
     display: flex; flex-direction: column; align-items: center; justify-content: center;
 }
 .sql-pre { background-color: #071626; color: #bfe6f7; border: 1px solid rgba(143, 179, 201, 0.25); }
+
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: calc(var(--nav-h) + 12px); }
+.landing-nav { min-height: var(--nav-h); background-color: var(--fondo); border-bottom: 1px solid rgba(255, 255, 255, 0.12); z-index: 1030; }
+.landing-nav .nav-link { color: var(--texto); }
+.landing-nav .nav-link:hover { color: var(--turquesa); }
+.landing-hero { padding: 5.5rem 0 4.5rem; background: radial-gradient(circle at top right, var(--panel-2), var(--fondo) 65%); }
+.hero-icon-box { background: linear-gradient(135deg, rgba(46, 134, 222, 0.18), rgba(26, 188, 156, 0.16)); border: 1px solid rgba(26, 188, 156, 0.25); }
+.hero-icon { font-size: 8rem; color: var(--turquesa); line-height: 1; }
+.step-num {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--azul), var(--turquesa));
+    color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+}
+.accordion-dark .accordion-item { background-color: var(--panel); color: var(--texto); border-color: rgba(255, 255, 255, 0.1); }
+.accordion-dark .accordion-button { background-color: var(--panel); color: var(--texto); box-shadow: none; }
+.accordion-dark .accordion-button:not(.collapsed) { background-color: var(--panel-2); color: var(--turquesa); }
+.accordion-dark .accordion-button::after { filter: invert(1); }
